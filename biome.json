@@ -1,32 +1,39 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": [
+    "ultracite/biome/core",
+    "ultracite/biome/react",
+    "ultracite/biome/remix",
+    "ultracite/biome/vitest"
+  ],
   "vcs": {
     "enabled": false,
     "clientKind": "git",
     "useIgnoreFile": false
   },
   "files": {
+    "ignoreUnknown": true,
     "includes": [
-      "app/**/*.ts",
+      "app/**/*.{ts,tsx}",
       "database/**/*.ts",
-      "!node_modules/**/*",
+      "workers/**/*.ts",
+      "test/**/*.{ts,tsx}",
+      "scripts/**/*.{ts,mjs}",
+      "*.{ts,json,jsonc}",
+      "!!**/.react-router",
+      "!!**/.wrangler",
+      "!!**/build",
       "!worker-configuration.d.ts",
-      "!drizzle.config.ts",
-      "!.react-router/**/*",
-      "!app/app.css",
-      "!app/components/ui/**/*"
-    ],
-    "ignoreUnknown": false
+      "!package-lock.json",
+      "!app/components/ui"
+    ]
   },
   "formatter": {
     "enabled": true,
     "indentStyle": "space"
   },
   "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true
-    }
+    "enabled": true
   },
   "javascript": {
     "formatter": {
@@ -40,6 +47,5 @@
         "organizeImports": "on"
       }
     }
-  },
-  "extends": ["ultracite"]
+  }
 }

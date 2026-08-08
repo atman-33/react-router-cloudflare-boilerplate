@@ -1,1 +1,6 @@
-// Placeholder for global test setup. Add configuration when needed.
+import { afterEach, vi } from "vitest";
+
+// Keep mock state from leaking between test files.
+afterEach(() => {
+  vi.restoreAllMocks();
+});

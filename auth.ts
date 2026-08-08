@@ -12,8 +12,8 @@ import { schema } from "./database/schema";
 
 const db = drizzle({ connection: { source: process.env.LOCAL_DB_PATH } });
 const database = drizzleAdapter(db, {
-  schema,
   provider: "sqlite",
+  schema,
   usePlural: false,
 });
 

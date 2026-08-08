@@ -4,7 +4,6 @@ import { createRequestHandler } from "react-router";
 import * as schema from "../database/schema";
 
 declare module "react-router" {
-  // biome-ignore lint/nursery/useConsistentTypeDefinitions: ignore
   export interface AppLoadContext {
     cloudflare: {
       env: Env;
@@ -25,7 +24,7 @@ export default {
     const db = drizzle(env.DB, { schema });
 
     return requestHandler(request, {
-      cloudflare: { env, ctx },
+      cloudflare: { ctx, env },
       db,
     });
   },

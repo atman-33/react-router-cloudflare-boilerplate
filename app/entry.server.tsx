@@ -3,6 +3,8 @@ import { renderToReadableStream } from "react-dom/server";
 import type { AppLoadContext, EntryContext } from "react-router";
 import { ServerRouter } from "react-router";
 
+const INTERNAL_SERVER_ERROR = 500;
+
 export default async function handleRequest(
   request: Request,
   responseStatusCode: number,
@@ -18,13 +20,12 @@ export default async function handleRequest(
     <ServerRouter context={routerContext} url={request.url} />,
     {
       onError(error: unknown) {
-        // biome-ignore lint/style/noMagicNumbers: ignore
-        status = 500;
+        status = INTERNAL_SERVER_ERROR;
         // Log streaming rendering errors from inside the shell.  Don't log
         // errors encountered during initial shell rendering since they'll
         // reject and get logged in handleDocumentRequest.
+        // biome-ignore lint/suspicious/noUnnecessaryConditions: shellRendered is set after the stream starts, so this callback can see either value
         if (shellRendered) {
-          // biome-ignore lint/suspicious/noConsole: ignore
           console.error(error);
         }
       },

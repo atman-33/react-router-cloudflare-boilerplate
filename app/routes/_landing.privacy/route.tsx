@@ -4,8 +4,8 @@ export function meta() {
   return [
     { title: "Privacy Policy - React Router Boilerplate" },
     {
-      name: "description",
       content: "Privacy policy for React Router Boilerplate application.",
+      name: "description",
     },
   ];
 }

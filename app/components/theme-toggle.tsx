@@ -1,6 +1,6 @@
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Button } from "~/components/ui/button";
 
 export function ThemeToggle() {
@@ -12,6 +12,10 @@ export function ThemeToggle() {
     setMounted(true);
   }, []);
 
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === "light" ? "dark" : "light");
+  }, [theme, setTheme]);
+
   if (!mounted) {
     // Display empty button before hydration to prevent layout shift
     return (
@@ -20,10 +24,6 @@ export function ThemeToggle() {
       </Button>
     );
   }
-
-  const toggleTheme = () => {
-    setTheme(theme === "light" ? "dark" : "light");
-  };
 
   return (
     <Button

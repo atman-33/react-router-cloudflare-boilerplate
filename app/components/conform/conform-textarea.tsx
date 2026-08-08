@@ -18,18 +18,18 @@ const ConformTextarea = <Schema,>({
       <Textarea
         {...inputProps}
         {...props}
-        className={`${className} ${!!metadata.errors && "border-red-500"}`}
+        className={`${className} ${metadata.errors ? "border-red-500" : ""}`}
       />
-      {metadata.errors && (
+      {metadata.errors ? (
         <div>
           {metadata.errors.map((e, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: ignore
+            // biome-ignore lint/suspicious/noArrayIndexKey: error messages have no stable id
             <p className="py-2 text-red-500" key={index}>
               {e}
             </p>
           ))}
         </div>
-      )}
+      ) : null}
     </div>
   );
 };

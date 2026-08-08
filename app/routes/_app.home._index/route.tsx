@@ -27,8 +27,8 @@ export async function loader({ context }: Route.LoaderArgs) {
   return {
     stats: {
       features: 6,
-      techStack: 12,
       readyToUse: true,
+      techStack: 12,
     },
   };
 }

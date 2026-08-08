@@ -1,8 +1,8 @@
 import { Footer } from "~/components/layout/footer";
 
-type LandingFooterProps = {
+interface LandingFooterProps {
   contactEmail?: string;
-};
+}
 
 export function LandingFooter({ contactEmail }: LandingFooterProps) {
   return <Footer contactEmail={contactEmail} />;
