@@ -12,8 +12,8 @@ paths:
 `createBetterAuth(database, env)` in `app/lib/auth/auth.server.ts` is the single
 definition of the auth configuration. It is called from two places:
 
-- `getAuth(ctx)` — the Worker runtime, passing a Drizzle adapter over
-  `context.db`.
+- `getAuth(context)` — the Worker runtime, passing a Drizzle adapter over
+  `context.get(dbContext)`.
 - `auth.ts` — the CLI only, passing a Drizzle adapter over the local SQLite file
   so `@better-auth/cli` can introspect the schema.
 

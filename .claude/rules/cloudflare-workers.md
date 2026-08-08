@@ -10,14 +10,22 @@ paths:
 
 ## Request context
 
-`workers/app.ts` augments React Router's `AppLoadContext` and is the only place
-that constructs per-request state. Loaders and actions receive:
+React Router v8 requires the custom-server load context to be a
+`RouterContextProvider` — passing a plain object throws at runtime. Some
+Cloudflare docs and templates still show the old plain-object
+`{ cloudflare: { env, ctx } }` pattern; do not copy it, it predates v8.
 
-- `context.cloudflare.env` — Worker bindings and secrets
-- `context.cloudflare.ctx` — `ExecutionContext` (`waitUntil`, `passThroughOnException`)
-- `context.db` — a Drizzle client already bound to D1
+`workers/app.ts` builds the provider and is the only place that constructs
+per-request state. The values live behind typed keys in `app/lib/context.ts`,
+and loaders/actions read them with `context.get(...)`:
 
-Reach for `context.db` rather than building another client from `env.DB`.
+- `context.get(cloudflareContext).env` — Worker bindings and secrets
+- `context.get(cloudflareContext).ctx` — `ExecutionContext` (`waitUntil`,
+  `passThroughOnException`)
+- `context.get(dbContext)` — a Drizzle client already bound to D1
+
+Reach for `context.get(dbContext)` rather than building another client from
+`env.DB`.
 
 ## Isolate lifetime
 
