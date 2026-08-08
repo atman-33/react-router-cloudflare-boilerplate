@@ -1,6 +1,6 @@
 # react-router-cloudflare-boilerplate
 
-Starting point for full-stack React apps on Cloudflare: React Router v7 (SSR on
+Starting point for full-stack React apps on Cloudflare: React Router v8 (SSR on
 Workers), D1 + Drizzle ORM, and better-auth with GitHub/Google OAuth.
 
 # Commands
@@ -55,6 +55,7 @@ in.
 - Never hand-edit `database/auth-schema.ts` or files in `drizzle/` — both are
   generated. Change `auth.ts` or `database/schema.ts` and regenerate.
 - Never add a second database client. better-auth and the app both go through
-  the Drizzle instance on `context.db`; an earlier Kysely path was removed
-  precisely because the two definitions drifted.
+  the Drizzle instance the Worker entry point exposes via `dbContext`
+  (`app/lib/context.ts`); an earlier Kysely path was removed precisely because
+  the two definitions drifted.
 </important>

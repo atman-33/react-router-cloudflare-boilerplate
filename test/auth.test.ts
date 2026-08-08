@@ -1,18 +1,19 @@
 import { env } from "cloudflare:test";
 import { drizzle } from "drizzle-orm/d1";
-import type { AppLoadContext } from "react-router";
+import { RouterContextProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 import { getAuth } from "../app/lib/auth/auth.server";
+import { cloudflareContext, dbContext } from "../app/lib/context";
 import { schema } from "../database/schema";
 
-function makeContext(workerEnv: Env): AppLoadContext {
-  return {
-    cloudflare: {
-      ctx: {} as ExecutionContext,
-      env: workerEnv,
-    },
-    db: drizzle(workerEnv.DB, { schema }),
-  };
+function makeContext(workerEnv: Env): RouterContextProvider {
+  const context = new RouterContextProvider();
+  context.set(cloudflareContext, {
+    ctx: {} as ExecutionContext,
+    env: workerEnv,
+  });
+  context.set(dbContext, drizzle(workerEnv.DB, { schema }));
+  return context;
 }
 
 describe("getAuth", () => {

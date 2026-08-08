@@ -35,8 +35,9 @@ import cannot be resolved, run `npm run typecheck` before assuming a real error.
 
 ## Loaders and actions
 
-Loaders run on the Worker. Use `context.db` for queries and `getAuth(context)`
-for the session; never construct a database or auth client inside a route.
+Loaders run on the Worker. Use `context.get(dbContext)` for queries and
+`getAuth(context)` for the session; never construct a database or auth client
+inside a route.
 
 Return plain objects from loaders — React Router serializes them. Return a
 `Response` only when the content type is not HTML (see the sitemap and robots

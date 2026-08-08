@@ -1,8 +1,9 @@
 import type { BetterAuthOptions } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import type { AppLoadContext } from "react-router";
+import type { RouterContextProvider } from "react-router";
 import { schema } from "../../../database/schema";
+import { cloudflareContext, dbContext } from "../context";
 
 /**
  * The subset of the Worker environment better-auth needs. Declared explicitly
@@ -54,8 +55,8 @@ export type Auth = ReturnType<typeof createBetterAuth>;
  */
 const authInstances = new WeakMap<Env, Auth>();
 
-export function getAuth(ctx: AppLoadContext): Auth {
-  const { env } = ctx.cloudflare;
+export function getAuth(context: Readonly<RouterContextProvider>): Auth {
+  const { env } = context.get(cloudflareContext);
   const cached = authInstances.get(env);
 
   if (cached) {
@@ -66,7 +67,7 @@ export function getAuth(ctx: AppLoadContext): Auth {
     // The request context already carries a Drizzle client bound to D1
     // (see workers/app.ts), so better-auth reads through the same schema
     // definitions as the rest of the app.
-    drizzleAdapter(ctx.db, {
+    drizzleAdapter(context.get(dbContext), {
       provider: "sqlite",
       schema,
       usePlural: false,

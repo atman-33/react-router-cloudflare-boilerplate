@@ -1,10 +1,11 @@
 import { Outlet } from "react-router";
+import { cloudflareContext } from "~/lib/context";
 import type { Route } from "./+types/route";
 import { LandingFooter } from "./components/footer";
 import { LandingHeader } from "./components/header";
 
 export const loader = ({ context }: Route.LoaderArgs) => {
-  const contactEmail = context.cloudflare.env.CONTACT_EMAIL;
+  const contactEmail = context.get(cloudflareContext).env.CONTACT_EMAIL;
   return { contactEmail };
 };
 
