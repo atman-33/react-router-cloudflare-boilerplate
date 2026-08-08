@@ -90,6 +90,19 @@ export const generateSitemapUrls = async (
   return [...staticUrls, ...dynamicUrls];
 };
 
+/**
+ * Escapes text for an XML element body. Sitemap URLs routinely contain `&`
+ * in query strings, which produces a document no parser will accept.
+ * https://www.sitemaps.org/protocol.html#escaping
+ */
+const escapeXml = (value: string): string =>
+  value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+
 export const generateSitemapXml = (urls: SitemapUrl[]): string => {
   const urlElements = urls
     .map((url) => {
@@ -98,8 +111,8 @@ export const generateSitemapXml = (urls: SitemapUrl[]): string => {
         : `${siteConfig.appUrl}${url.loc}`;
       return `
     <url>
-      <loc>${fullUrl}</loc>
-      ${url.lastmod ? `<lastmod>${url.lastmod}</lastmod>` : ""}
+      <loc>${escapeXml(fullUrl)}</loc>
+      ${url.lastmod ? `<lastmod>${escapeXml(url.lastmod)}</lastmod>` : ""}
       ${url.changefreq ? `<changefreq>${url.changefreq}</changefreq>` : ""}
       ${url.priority ? `<priority>${url.priority}</priority>` : ""}
     </url>`;

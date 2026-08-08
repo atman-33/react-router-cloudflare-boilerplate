@@ -52,6 +52,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.5.7",
     "@cloudflare/vite-plugin": "^1.51.1",
+    "@cloudflare/vitest-pool-workers": "^0.20.3",
     "@react-router/dev": "^7.18.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^20.19.43",
