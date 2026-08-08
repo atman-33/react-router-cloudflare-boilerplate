@@ -42,10 +42,10 @@ export function meta() {
       name: "twitter:image",
     },
 
-    // Additional SEO
+    // Additional SEO.
+    // `viewport` and the content type live in the document shell in root.tsx;
+    // repeating them here emitted duplicate meta tags on this route.
     { content: "index, follow", name: "robots" },
-    { content: "width=device-width, initial-scale=1", name: "viewport" },
-    { content: "text/html; charset=utf-8", httpEquiv: "Content-Type" },
   ];
 }
 
