@@ -5,13 +5,25 @@ on:
       - main
   pull_request:
 
+# A newer push to the same branch supersedes an in-flight run.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   main:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          # Keep in sync with the Node version the Workers runtime targets.
+          node-version: 22
+          cache: npm
+
       - run: npm ci
 
       - name: Copy example env files
@@ -22,3 +34,8 @@ jobs:
       - run: npm run build
       - run: npm run check
       - run: npm run test
+
+      - name: Fail if the working tree is dirty
+        # `check` runs biome with --fix, so a formatting change that was not
+        # committed would otherwise pass CI silently.
+        run: git diff --exit-code

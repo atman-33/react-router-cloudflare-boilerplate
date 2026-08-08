@@ -24,14 +24,13 @@ export const loader = async () => {
     const content = generateSitemapXml(urls);
 
     return new Response(content, {
-      status: 200,
       headers: {
-        "Content-Type": "application/xml",
         "Cache-Control": "public, max-age=3600", // 1 hour cache
+        "Content-Type": "application/xml",
       },
+      status: 200,
     });
   } catch (error) {
-    // biome-ignore lint/suspicious/noConsole: ignore
     console.error("Error generating sitemap:", error);
 
     // Return minimal sitemap on error
@@ -39,11 +38,11 @@ export const loader = async () => {
     const fallbackContent = generateSitemapXml(fallbackUrls);
 
     return new Response(fallbackContent, {
-      status: 200,
       headers: {
-        "Content-Type": "application/xml",
         "Cache-Control": "public, max-age=300", // 5 minute cache
+        "Content-Type": "application/xml",
       },
+      status: 200,
     });
   }
 };

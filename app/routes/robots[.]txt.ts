@@ -8,9 +8,9 @@ Sitemap: ${siteConfig.appUrl}/sitemap.xml
 `;
 
   return new Response(content, {
-    status: 200,
     headers: {
       "Content-Type": "text/plain",
     },
+    status: 200,
   });
 };

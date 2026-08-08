@@ -1,4 +1,5 @@
 /** biome-ignore-all lint/style/useNamingConvention: ignore */
+import { useCallback } from "react";
 import { useNavigate, useRouteLoaderData } from "react-router";
 import { Logo } from "~/components/logo";
 import { ThemeToggle } from "~/components/theme-toggle";
@@ -21,17 +22,17 @@ export function LandingHeader() {
     baseURL: rootData?.baseURL || "",
   });
 
-  const signInGoogle = async () => {
+  const signInGoogle = useCallback(async () => {
     await signInAuth.social({
-      provider: "google",
       callbackURL: "/home",
+      provider: "google",
     });
-  };
+  }, [signInAuth]);
 
-  const signOut = async () => {
+  const signOut = useCallback(async () => {
     await signOutAuth();
     navigate("/");
-  };
+  }, [signOutAuth, navigate]);
 
   return (
     <header className="sticky top-0 z-50 border-gray-200/50 border-b bg-white/80 backdrop-blur-md dark:border-gray-700/50 dark:bg-gray-900/80">
@@ -55,7 +56,7 @@ export function LandingHeader() {
                 </div>
                 <Button
                   className="border-purple-200 hover:bg-purple-50 dark:border-purple-700 dark:hover:bg-purple-900/20"
-                  onClick={() => signOut()}
+                  onClick={signOut}
                   size="sm"
                   variant="outline"
                 >

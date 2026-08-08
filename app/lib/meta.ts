@@ -1,12 +1,12 @@
 import { siteConfig } from "~/config/site-config";
 
-export type MetaOptions = {
-  title?: string;
+export interface MetaOptions {
   description?: string;
   keywords?: string[];
-  ogpImage?: string;
   noIndex?: boolean;
-};
+  ogpImage?: string;
+  title?: string;
+}
 
 export function generateMeta(options: MetaOptions = {}) {
   const {
@@ -24,22 +24,22 @@ export function generateMeta(options: MetaOptions = {}) {
 
   const meta = [
     { title: fullTitle },
-    { name: "description", content: description },
-    { name: "keywords", content: keywords.join(", ") },
-    { name: "author", content: siteConfig.author },
-    { property: "og:title", content: fullTitle },
-    { property: "og:description", content: description },
-    { property: "og:url", content: siteConfig.appUrl },
-    { property: "og:image", content: fullOgImage },
-    { property: "og:type", content: "website" },
-    { name: "twitter:card", content: "summary_large_image" },
-    { name: "twitter:title", content: fullTitle },
-    { name: "twitter:description", content: description },
-    { name: "twitter:image", content: fullOgImage },
+    { content: description, name: "description" },
+    { content: keywords.join(", "), name: "keywords" },
+    { content: siteConfig.author, name: "author" },
+    { content: fullTitle, property: "og:title" },
+    { content: description, property: "og:description" },
+    { content: siteConfig.appUrl, property: "og:url" },
+    { content: fullOgImage, property: "og:image" },
+    { content: "website", property: "og:type" },
+    { content: "summary_large_image", name: "twitter:card" },
+    { content: fullTitle, name: "twitter:title" },
+    { content: description, name: "twitter:description" },
+    { content: fullOgImage, name: "twitter:image" },
   ];
 
   if (noIndex) {
-    meta.push({ name: "robots", content: "noindex, nofollow" });
+    meta.push({ content: "noindex, nofollow", name: "robots" });
   }
 
   return meta;

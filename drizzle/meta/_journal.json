@@ -15,6 +15,20 @@
       "when": 1752069510224,
       "tag": "0001_sad_whirlwind",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1786161187637,
+      "tag": "0002_blushing_banshee",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1786161991736,
+      "tag": "0003_good_stranger",
+      "breakpoints": true
     }
   ]
 }

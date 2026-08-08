@@ -4,8 +4,8 @@ export function meta() {
   return [
     { title: "Terms of Service - React Router Boilerplate" },
     {
-      name: "description",
       content: "Terms of service for React Router Boilerplate application.",
+      name: "description",
     },
   ];
 }

@@ -1,4 +1,4 @@
-// app/components/shared/react-call/alert-dialog.tsx
+import { useCallback } from "react";
 import { createCallable } from "react-call";
 import {
   AlertDialogAction,
@@ -11,31 +11,36 @@ import {
   AlertDialog as ShadcnAlertDialog,
 } from "~/components/ui/alert-dialog";
 
-type Props = {
+interface Props {
+  actionButtonLabel?: string;
+  cancelButtonLabel?: string;
   message: string;
   title?: string;
-  cancelButtonLabel?: string;
-  actionButtonLabel?: string;
-};
+}
 type Response = "cancel" | "action";
 
 export const AlertDialog = createCallable<Props, Response>(
-  ({ call, message, title, cancelButtonLabel, actionButtonLabel }) => (
-    <ShadcnAlertDialog open>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          {title && <AlertDialogTitle>{title}</AlertDialogTitle>}
-          <AlertDialogDescription>{message}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => call.end("cancel")}>
-            {cancelButtonLabel ?? "Cancel"}
-          </AlertDialogCancel>
-          <AlertDialogAction onClick={() => call.end("action")}>
-            {actionButtonLabel ?? "Continue"}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </ShadcnAlertDialog>
-  )
+  ({ call, message, title, cancelButtonLabel, actionButtonLabel }) => {
+    const onCancel = useCallback(() => call.end("cancel"), [call]);
+    const onAction = useCallback(() => call.end("action"), [call]);
+
+    return (
+      <ShadcnAlertDialog open>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            {title ? <AlertDialogTitle>{title}</AlertDialogTitle> : null}
+            <AlertDialogDescription>{message}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={onCancel}>
+              {cancelButtonLabel ?? "Cancel"}
+            </AlertDialogCancel>
+            <AlertDialogAction onClick={onAction}>
+              {actionButtonLabel ?? "Continue"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </ShadcnAlertDialog>
+    );
+  }
 );

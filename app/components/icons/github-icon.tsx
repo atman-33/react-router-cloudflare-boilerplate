@@ -1,6 +1,6 @@
-type GitHubIconProps = {
+interface GitHubIconProps {
   className?: string;
-};
+}
 
 export function GitHubIcon({ className }: GitHubIconProps) {
   return (

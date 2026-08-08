@@ -1,139 +1,204 @@
 # React Router + Cloudflare Boilerplate
 
-A modern, production-ready template for building full-stack React applications using React Router, Cloudflare (Pages, Workers, D1), Drizzle ORM, and `better-auth`.
+A starting point for full-stack React applications on Cloudflare: React Router
+v7 with server-side rendering on Workers, D1 + Drizzle ORM for data, and
+`better-auth` for OAuth sign-in.
 
-## Features
+## Stack
 
-- **Framework**: [React Router v7](https://reactrouter.com/)
-- **Platform**: [Cloudflare](https://www.cloudflare.com/) (Pages, Workers, D1)
-- **ORM**: [Drizzle ORM](https://orm.drizzle.team/)
-- **Authentication**: [better-auth](https://github.com/drwpow/better-auth)
-- **UI/Styling**: [Tailwind CSS](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [Lucide Icons](https://lucide.dev/)
-- **Tooling**: [Vite](https://vitejs.dev/), [Biome](https://biomejs.dev/), [TypeScript](https://www.typescriptlang.org/), [Vitest](https://vitest.dev/)
-- 🚀 Server-side rendering
-- ⚡️ Hot Module Replacement (HMR)
-- 📦 Asset bundling and optimization
-- 🔄 Data loading and mutations
+| Area | Choice |
+|---|---|
+| Framework | [React Router v7](https://reactrouter.com/) (framework mode, SSR) |
+| Platform | [Cloudflare Workers](https://developers.cloudflare.com/workers/) + [D1](https://developers.cloudflare.com/d1/) |
+| ORM | [Drizzle ORM](https://orm.drizzle.team/) |
+| Auth | [better-auth](https://www.better-auth.com/) — GitHub and Google OAuth |
+| Forms | [Conform](https://conform.guide/) + [Zod 4](https://zod.dev/) |
+| UI | [Tailwind CSS v4](https://tailwindcss.com/), [shadcn/ui](https://ui.shadcn.com/), [Lucide](https://lucide.dev/) |
+| Tooling | [Vite 8](https://vite.dev/), [Biome](https://biomejs.dev/) via [Ultracite](https://www.ultracite.ai/), [Vitest 4](https://vitest.dev/) |
 
-## Getting Started
+Requires Node.js 22 or newer.
 
-### 1. Installation
+## Getting started
 
-Install the dependencies:
+### 1. Install
 
 ```bash
 npm install
 ```
 
-### 2. Environment Variables
+### 2. Environment variables
 
-Copy the example environment file to both `.dev.vars` (for local development with Wrangler) and `.env` (for other scripts like Drizzle Kit).
+Two files are needed, both derived from `.env.example`. Wrangler reads
+`.dev.vars`; Drizzle Kit reads `.env`.
 
 ```bash
 cp .env.example .dev.vars
 cp .env.example .env
 ```
 
-Be sure to fill in the required variables in both files.
+For local development you only need `BETTER_AUTH_SECRET` (generate one with
+`openssl rand -hex 32`) plus the OAuth client id/secret of whichever provider
+you want to sign in with. The `CLOUDFLARE_*` values are only used when applying
+migrations to a remote database.
 
-### 3. Database Setup
-
-Run the initial database migrations for your local D1 database.
+### 3. Database
 
 ```bash
-# Generate the auth schema
-npm run auth:db:generate
-
-# Migrate the main schema
 npm run db:migrate
 ```
 
-### 4. Start Development
+This applies the committed migrations to a local D1 database managed by
+Miniflare. `wrangler.jsonc` ships with placeholder D1 values, which are fine
+locally — see [Deployment](#deployment) for real ones.
 
-Start the development server with HMR:
+### 4. Run
 
 ```bash
 npm run dev
 ```
 
-Your application will be available at `http://localhost:5173`.
+The app is served at http://localhost:5173.
 
-## Available Scripts
+## Scripts
 
-- `dev`: Starts the development server with HMR.
-- `build`: Creates a production-ready build of your application.
-- `preview`: Serves the production build locally for previewing.
-- `deploy`: Builds and deploys your application to Cloudflare.
-- `db:generate`: Generates Drizzle ORM migration files based on schema changes.
-- `db:migrate`: Applies pending migrations to the local D1 database.
-- `db:migrate-production`: Applies pending migrations to the production D1 database.
-- `auth:db:generate`: Generates the database schema for `better-auth`.
-- `check`: Runs type checking and Biome for code quality.
-- `biome:check`: Lints and formats the codebase using Biome.
-- `test`: Runs tests using Vitest.
+| Script | What it does |
+|---|---|
+| `dev` | Dev server with HMR (regenerates Worker types first) |
+| `build` | Production build |
+| `preview` | Serve the production build locally |
+| `deploy` | Build and deploy to Cloudflare |
+| `test` | Run the test suite once, inside workerd |
+| `test:watch` | Same, in watch mode |
+| `check` | Typecheck + Biome — the gate CI enforces |
+| `biome:check` | Lint and format only |
+| `cf-typegen` | Regenerate `worker-configuration.d.ts` from `wrangler.jsonc` |
+| `db:generate` | Generate a migration from schema changes |
+| `db:migrate` | Apply migrations to the local D1 database |
+| `db:migrate-production` | Apply migrations to the remote D1 database |
+| `auth:db:generate` | Regenerate `database/auth-schema.ts` from `auth.ts` |
+
+## Project layout
+
+```
+app/
+  components/       shared components (ui/ is shadcn-generated)
+  lib/auth/         auth server and client helpers
+  routes/           flat file-based routes
+  root.tsx          document shell, providers, error boundary
+database/           schema.ts (yours) + auth-schema.ts (generated)
+drizzle/            generated SQL migrations — do not hand-edit
+workers/app.ts      Worker entry; builds the request context
+scripts/            maintenance scripts
+test/               test suite, runs against a real D1 binding
+.claude/rules/      area-specific notes for AI agents
+```
+
+## Database workflow
+
+1. Edit `database/schema.ts`.
+2. `npm run db:generate` — read the SQL it produces. SQLite cannot alter
+   constraints in place, so Drizzle rewrites the whole table.
+3. `npm run db:migrate` to apply locally, and commit the migration alongside the
+   schema change.
+
+`database/auth-schema.ts` is generated from the better-auth config, not written
+by hand. After changing `auth.ts`, run `npm run auth:db:generate` and then
+`npm run db:generate`.
+
+## Authentication
+
+`better-auth` is configured in `app/lib/auth/auth.server.ts`, which is the
+single source of truth for both the Worker runtime and the schema-generation
+CLI. Email/password sign-in is disabled; GitHub and Google OAuth are wired up.
+
+| File | Role |
+|---|---|
+| `app/lib/auth/auth.server.ts` | `createBetterAuth` / `getAuth` |
+| `app/lib/auth/auth-client.ts` | Browser-side client |
+| `app/routes/api.auth.$/` | Callback and API routes |
+| `auth.ts` | Used **only** by the schema-generation CLI |
+
+Register the callback URL `http://localhost:5173/api/auth/callback/<provider>`
+with your OAuth app for local development.
+
+## Forms
+
+Server-side validation uses Conform with Zod 4. Import from the version-specific
+entry point — the package default still targets Zod 3:
+
+```ts
+import { parseWithZod } from "@conform-to/zod/v4";
+```
+
+`test/form-validation.test.ts` is a worked example. `app/components/conform/`
+holds inputs pre-wired to Conform field metadata.
+
+## Testing
+
+Tests run inside workerd through `@cloudflare/vitest-pool-workers`, so the D1
+binding is real and the schema is built by applying `drizzle/`:
+
+```bash
+npm run test
+```
+
+Because the database is real, a schema change without a matching migration
+fails the suite.
 
 ## Deployment
 
-Deployment is done using the Wrangler CLI.
-
-### 1. Create Production D1 Database
-
-First, create a D1 database in your Cloudflare account.
+### 1. Create a D1 database
 
 ```bash
 npx wrangler d1 create <your-database-name>
 ```
 
-### 2. Configure Wrangler
+### 2. Point `wrangler.jsonc` at it
 
-Update your `wrangler.jsonc` file with the `database_name` and `database_id` from the previous step.
+Replace the placeholder `database_name` and `database_id`, and set `name` to
+your Worker's name.
 
-```jsonc
-// wrangler.jsonc
-"d1_databases": [
-  {
-    "binding": "DB",
-    "database_name": "<your-database-name>",
-    "database_id": "<your-database-id>"
-  }
-]
-```
+### 3. Apply migrations remotely
 
-### 3. Run Production Migration
-
-Update your `drizzle.config.ts` to point to your production database, and then run the production migration command:
+Fill in `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_ID` and `CLOUDFLARE_TOKEN` in
+`.env`, then:
 
 ```bash
 npm run db:migrate-production
 ```
 
-### 4. Deploy to Cloudflare
+### 4. Set secrets and deploy
 
-To build and deploy your application to production:
+Production secrets are not read from `.dev.vars`:
 
 ```bash
+npx wrangler secret put BETTER_AUTH_SECRET
+npx wrangler secret put OAUTH_GITHUB_CLIENT_ID
+# ...and the remaining OAUTH_* values
+
 npm run deploy
 ```
 
-## Authentication
-
-This boilerplate uses [`better-auth`](https://github.com/drwpow/better-auth) for authentication, pre-configured for GitHub. Key files include:
-
-- `auth.ts`: Main `better-auth` server configuration.
-- `app/lib/auth/auth.server.ts`: Server-side authentication utilities.
-- `app/lib/auth/auth-client.ts`: Client-side authentication utilities.
-- `app/routes/api.auth.$`: Route for handling authentication callbacks.
+Worker logs are available in the Cloudflare dashboard — observability is
+enabled in `wrangler.jsonc`.
 
 ## Styling
 
-This template comes with [Tailwind CSS](https://tailwindcss.com/) and [shadcn/ui](https://ui.shadcn.com/) for a modern, component-based styling experience.
-
-To add new `shadcn/ui` components, you can use their CLI:
+Tailwind CSS v4 with shadcn/ui. Add components with:
 
 ```bash
-npx shadcn-ui@latest add <component-name>
+npx shadcn@latest add <component-name>
 ```
+
+Generated components land in `app/components/ui/`, which is excluded from
+linting so upstream output stays untouched.
+
+## Working with AI agents
+
+`CLAUDE.md` covers project-wide commands and conventions. `.claude/rules/`
+holds area-specific notes (Workers, Drizzle/D1, better-auth, routes, tests) that
+load automatically when the matching files are touched.
 
 ---
 
-Built with ❤️ using React Router and Cloudflare.
+Built with React Router and Cloudflare.

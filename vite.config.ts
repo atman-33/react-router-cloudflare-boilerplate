@@ -1,18 +1,18 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import tsconfigPaths from "vite-tsconfig-paths";
-import { defineConfig } from "vitest/config";
+import { defineConfig } from "vite";
 
-export default defineConfig(({ mode }) => ({
+// Test configuration lives in vitest.config.ts, which runs the suite inside
+// workerd via @cloudflare/vitest-pool-workers.
+export default defineConfig({
   plugins: [
     cloudflare({ viteEnvironment: { name: "ssr" } }),
     tailwindcss(),
-    ...(mode === "test" ? [] : [reactRouter()]),
-    tsconfigPaths(),
+    reactRouter(),
   ],
-  test: {
-    globals: true,
-    setupFiles: ["./test/setup.ts"],
+  resolve: {
+    // Replaces vite-tsconfig-paths, which Vite 8 resolves natively.
+    tsconfigPaths: true,
   },
-}));
+});

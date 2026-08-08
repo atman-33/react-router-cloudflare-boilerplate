@@ -12,40 +12,40 @@ import { siteConfig } from "~/config/site-config";
 export function meta() {
   return [
     { title: `${siteConfig.name} - Modern Full-Stack React Boilerplate` },
-    { name: "description", content: siteConfig.description },
-    { name: "keywords", content: siteConfig.keywords.join(", ") },
-    { name: "author", content: siteConfig.author },
+    { content: siteConfig.description, name: "description" },
+    { content: siteConfig.keywords.join(", "), name: "keywords" },
+    { content: siteConfig.author, name: "author" },
 
     // Open Graph
     {
-      property: "og:title",
       content: `${siteConfig.name} - Modern Full-Stack React Boilerplate`,
+      property: "og:title",
     },
-    { property: "og:description", content: siteConfig.description },
-    { property: "og:type", content: "website" },
-    { property: "og:url", content: siteConfig.appUrl },
+    { content: siteConfig.description, property: "og:description" },
+    { content: "website", property: "og:type" },
+    { content: siteConfig.appUrl, property: "og:url" },
     {
-      property: "og:image",
       content: `${siteConfig.appUrl}${siteConfig.ogpImage}`,
+      property: "og:image",
     },
-    { property: "og:site_name", content: siteConfig.name },
+    { content: siteConfig.name, property: "og:site_name" },
 
     // Twitter Card
-    { name: "twitter:card", content: "summary_large_image" },
+    { content: "summary_large_image", name: "twitter:card" },
     {
-      name: "twitter:title",
       content: `${siteConfig.name} - Modern Full-Stack React Boilerplate`,
+      name: "twitter:title",
     },
-    { name: "twitter:description", content: siteConfig.description },
+    { content: siteConfig.description, name: "twitter:description" },
     {
-      name: "twitter:image",
       content: `${siteConfig.appUrl}${siteConfig.ogpImage}`,
+      name: "twitter:image",
     },
 
-    // Additional SEO
-    { name: "robots", content: "index, follow" },
-    { name: "viewport", content: "width=device-width, initial-scale=1" },
-    { httpEquiv: "Content-Type", content: "text/html; charset=utf-8" },
+    // Additional SEO.
+    // `viewport` and the content type live in the document shell in root.tsx;
+    // repeating them here emitted duplicate meta tags on this route.
+    { content: "index, follow", name: "robots" },
   ];
 }
 

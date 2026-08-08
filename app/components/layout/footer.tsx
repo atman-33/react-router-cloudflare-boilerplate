@@ -5,9 +5,9 @@ import { siteConfig } from "~/config/site-config";
 import { GitHubIcon } from "../icons/github-icon";
 import { XIcon } from "../icons/x-icon";
 
-type FooterProps = {
+interface FooterProps {
   contactEmail?: string;
-};
+}
 
 export function Footer({ contactEmail }: FooterProps) {
   return (
@@ -41,7 +41,7 @@ export function Footer({ contactEmail }: FooterProps) {
               >
                 <XIcon className="h-5 w-5 text-gray-600 dark:text-gray-400" />
               </a>
-              {contactEmail && (
+              {contactEmail ? (
                 <a
                   aria-label="Email"
                   className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white transition-colors hover:bg-purple-50 dark:border-gray-700 dark:bg-gray-800 dark:hover:bg-purple-900/20"
@@ -49,7 +49,7 @@ export function Footer({ contactEmail }: FooterProps) {
                 >
                   <Mail className="h-5 w-5 text-gray-600 dark:text-gray-400" />
                 </a>
-              )}
+              ) : null}
             </div>
           </div>
 
