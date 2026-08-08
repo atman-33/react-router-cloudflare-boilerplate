@@ -1,7 +1,6 @@
 import { cloudflare } from "@cloudflare/vite-plugin";
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import tsconfigPaths from "vite-tsconfig-paths";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig(({ mode }) => {
@@ -15,8 +14,11 @@ export default defineConfig(({ mode }) => {
       ...(isTest ? [] : [cloudflare({ viteEnvironment: { name: "ssr" } })]),
       tailwindcss(),
       ...(isTest ? [] : [reactRouter()]),
-      tsconfigPaths(),
     ],
+    resolve: {
+      // Replaces vite-tsconfig-paths, which Vite 8 resolves natively.
+      tsconfigPaths: true,
+    },
     test: {
       globals: true,
       setupFiles: ["./test/setup.ts"],
