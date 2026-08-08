@@ -35,6 +35,15 @@ style. Two rules bite often:
 Suppressions need a real reason (`// biome-ignore rule: why`), and an unused
 suppression is itself an error.
 
+Files are kebab-case, including component files (`user-avatar.tsx`). Route
+files are the exception and follow flat-route naming.
+
+# Language
+
+English only, everywhere: UI copy, error messages, code comments, docs, and
+commit messages. This holds regardless of the language the request is written
+in.
+
 # Workflow
 
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`).

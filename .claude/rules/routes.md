@@ -42,6 +42,33 @@ Return plain objects from loaders — React Router serializes them. Return a
 `Response` only when the content type is not HTML (see the sitemap and robots
 routes).
 
+The typed shape of a route module:
+
+```ts
+import type { Route } from "./+types/route";
+
+export async function loader({ request, params, context }: Route.LoaderArgs) {
+  return { /* ... */ };
+}
+
+export async function action({ request, context }: Route.ActionArgs) {
+  return { /* ... */ };
+}
+
+export default function Page({ loaderData }: Route.ComponentProps) {
+  // ...
+}
+```
+
+Prefer the `Route.ComponentProps` props over `useLoaderData()` — the props are
+typed from the loader without a second import.
+
+## Metadata
+
+`viewport` and the document charset live in the shell in `app/root.tsx`. Route
+`meta` exports should only add what is specific to that route; re-declaring the
+shell's tags emits them twice.
+
 ## Style
 
 `useFilenamingConvention` is disabled for this folder, so route filenames keep
