@@ -1,18 +1,28 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
+  // Rename this to your own Worker before deploying.
   "name": "react-router-app",
   "compatibility_date": "2026-08-08",
   "compatibility_flags": ["nodejs_compat"],
   "main": "./workers/app.ts",
   "keep_vars": true,
+  // Ships Worker logs to the Cloudflare dashboard. Without this, runtime
+  // errors in production are only visible while `wrangler tail` is attached.
+  "observability": {
+    "enabled": true
+  },
   "vars": {
     "VALUE_FROM_CLOUDFLARE": "Hello from Cloudflare"
   },
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "d1-app-test-db",
-      "database_id": "1b05145e-904f-4c9b-9234-9450cd66eb02",
+      // Replace both fields with your own database. Create it with:
+      //   wrangler d1 create <your-database-name>
+      // and copy the id it prints here. Local development works with the
+      // placeholder id; deploying does not.
+      "database_name": "REPLACE_WITH_YOUR_D1_DATABASE_NAME",
+      "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "drizzle"
     }
   ]

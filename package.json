@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "auth:db:generate": "LOCAL_DB_PATH=$(find .wrangler/state/v3/d1/miniflare-D1DatabaseObject -type f -name '*.sqlite' -print -quit) npx env-cmd -f .dev.vars -- npx @better-auth/cli generate --output=\"database/auth-schema.ts\" --y && biome format database/auth-schema.ts --write",
+    "auth:db:generate": "node scripts/generate-auth-schema.mjs",
     "biome:check": "biome check --fix && biome format --write",
     "build": "react-router build",
     "cf-typegen": "wrangler types",
@@ -39,7 +39,6 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.2",
     "isbot": "^5.2.1",
-    "kysely-d1": "^0.4.0",
     "lucide-react": "^1.30.0",
     "next-themes": "^0.4.6",
     "react": "^19.2.8",
