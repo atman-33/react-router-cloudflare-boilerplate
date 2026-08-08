@@ -1,14 +1,14 @@
 # React Router + Cloudflare Boilerplate
 
 A starting point for full-stack React applications on Cloudflare: React Router
-v7 with server-side rendering on Workers, D1 + Drizzle ORM for data, and
+v8 with server-side rendering on Workers, D1 + Drizzle ORM for data, and
 `better-auth` for OAuth sign-in.
 
 ## Stack
 
 | Area | Choice |
 |---|---|
-| Framework | [React Router v7](https://reactrouter.com/) (framework mode, SSR) |
+| Framework | [React Router v8](https://reactrouter.com/) (framework mode, SSR) |
 | Platform | [Cloudflare Workers](https://developers.cloudflare.com/workers/) + [D1](https://developers.cloudflare.com/d1/) |
 | ORM | [Drizzle ORM](https://orm.drizzle.team/) |
 | Auth | [better-auth](https://www.better-auth.com/) — GitHub and Google OAuth |
