@@ -1,0 +1,51 @@
+# react-router-cloudflare-boilerplate
+
+Starting point for full-stack React apps on Cloudflare: React Router v7 (SSR on
+Workers), D1 + Drizzle ORM, and better-auth with GitHub/Google OAuth.
+
+# Commands
+
+- install: `npm install`
+- dev: `npm run dev` (http://localhost:5173)
+- test: `npm run test` — runs inside workerd against a real D1 binding
+- check: `npm run check` — typecheck + biome (this is the gate CI enforces)
+- build: `npm run build`
+- deploy: `npm run deploy`
+- db: `npm run db:generate` then `npm run db:migrate` (local) or
+  `npm run db:migrate-production`
+- auth schema: `npm run auth:db:generate` after changing the better-auth config
+
+# Setup
+
+`.env` and `.dev.vars` are both required and both derive from `.env.example`:
+Wrangler reads `.dev.vars`, Drizzle Kit reads `.env`. Neither is committed, so a
+fresh clone has to create them before anything runs.
+
+`wrangler.jsonc` ships placeholder D1 values. Local development works with them;
+deploying requires a real database created via `wrangler d1 create`.
+
+# Code Style
+
+Biome with the ultracite preset decides formatting and lint — do not hand-tune
+style. Two rules bite often:
+
+- `noLeakedRender`: write `{cond ? <X /> : null}`, never `{cond && <X />}`.
+- `useSortedKeys`: object literals and JSX props are sorted; let `--fix` do it.
+
+Suppressions need a real reason (`// biome-ignore rule: why`), and an unused
+suppression is itself an error.
+
+# Workflow
+
+- Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`).
+- Branch from `main`; a pre-commit hook runs biome on staged files.
+- CI fails if `npm run check` leaves the tree dirty, so commit formatting
+  changes rather than letting the hook rewrite them later.
+
+<important>
+- Never hand-edit `database/auth-schema.ts` or files in `drizzle/` — both are
+  generated. Change `auth.ts` or `database/schema.ts` and regenerate.
+- Never add a second database client. better-auth and the app both go through
+  the Drizzle instance on `context.db`; an earlier Kysely path was removed
+  precisely because the two definitions drifted.
+</important>
