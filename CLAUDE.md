@@ -5,7 +5,7 @@ Workers), D1 + Drizzle ORM, and better-auth with GitHub/Google OAuth.
 
 # Commands
 
-- install: `npm install`
+- install: `npm install` (Node.js 22+; CI pins 22)
 - dev: `npm run dev` (http://localhost:5173)
 - test: `npm run test` — runs inside workerd against a real D1 binding
 - check: `npm run check` — typecheck + biome (this is the gate CI enforces)
@@ -14,6 +14,8 @@ Workers), D1 + Drizzle ORM, and better-auth with GitHub/Google OAuth.
 - db: `npm run db:generate` then `npm run db:migrate` (local) or
   `npm run db:migrate-production`
 - auth schema: `npm run auth:db:generate` after changing the better-auth config
+- bindings: `npm run cf-typegen` after editing `wrangler.jsonc` — it rewrites
+  `worker-configuration.d.ts`. `dev` and `typecheck` already run it.
 
 # Setup
 
@@ -23,6 +25,8 @@ fresh clone has to create them before anything runs.
 
 `wrangler.jsonc` ships placeholder D1 values. Local development works with them;
 deploying requires a real database created via `wrangler d1 create`.
+
+OAuth provider setup is written up in `docs/dev-notes/setup-better-auth.md`.
 
 # Code Style
 
@@ -38,6 +42,10 @@ suppression is itself an error.
 Files are kebab-case, including component files (`user-avatar.tsx`). Route
 files are the exception and follow flat-route naming.
 
+`app/components/ui/` is shadcn/ui output — add a primitive with
+`npx shadcn@latest add <name>` rather than writing the file by hand. Everything
+else under `app/components/` is ours to edit freely.
+
 # Language
 
 English only, everywhere: UI copy, error messages, code comments, docs, and
@@ -48,8 +56,12 @@ in.
 
 - Conventional Commits (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`).
 - Branch from `main`; a pre-commit hook runs biome on staged files.
-- CI fails if `npm run check` leaves the tree dirty, so commit formatting
+- CI copies `.env.example` into place, then runs `build`, `check` and `test`.
+  It fails if `npm run check` leaves the tree dirty, so commit formatting
   changes rather than letting the hook rewrite them later.
+- Releases are cut by the manual **Version Bump** workflow: it commits the
+  `package.json` / `CHANGELOG.md` bump and pushes a `vX.Y.Z` tag. Never bump
+  the version or tag by hand.
 
 <important>
 - Never hand-edit `database/auth-schema.ts` or files in `drizzle/` — both are
