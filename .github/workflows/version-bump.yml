@@ -4,18 +4,19 @@ permissions:
   contents: write
   pull-requests: write
 
+# This is a template repository: it stays in the 0.0.x range so that its
+# version never looks like the version of a project generated from it. Only the
+# patch component moves, which is why `patch` is the sole option here.
 on:
   workflow_dispatch:
     inputs:
       release_type:
-        description: 'Select version bump type'
+        description: 'Version bump type (the template only bumps the patch)'
         required: true
         default: 'patch'
         type: choice
         options:
           - patch
-          - minor
-          - major
 
 jobs:
   bump:

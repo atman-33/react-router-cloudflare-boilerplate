@@ -62,6 +62,9 @@ in.
 - Releases are cut by the manual **Version Bump** workflow: it commits the
   `package.json` / `CHANGELOG.md` bump and pushes a `vX.Y.Z` tag. Never bump
   the version or tag by hand.
+- This template stays in the `0.0.x` range forever — patch only, never 1.0 —
+  so its version is never mistaken for the version of a project generated from
+  it. See *Versioning* in `README.md`.
 
 <important>
 - Never hand-edit `database/auth-schema.ts` or files in `drizzle/` — both are
