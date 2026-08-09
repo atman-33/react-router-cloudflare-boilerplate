@@ -26,6 +26,12 @@ Requires Node.js 22 or newer.
 npm install
 ```
 
+npm 11 skips install scripts unless a package lists them, so `package.json`
+carries an `allowScripts` block for `esbuild` and `workerd` — without it the
+build fails on a missing binary. The keys are exact versions; after bumping
+either dependency, run `npm approve-scripts --allow-scripts-pending` and commit
+the updated block.
+
 ### 2. Environment variables
 
 Two files are needed, both derived from `.env.example`. Wrangler reads
@@ -38,8 +44,9 @@ cp .env.example .env
 
 For local development you only need `BETTER_AUTH_SECRET` (generate one with
 `openssl rand -hex 32`) plus the OAuth client id/secret of whichever provider
-you want to sign in with. The `CLOUDFLARE_*` values are only used when applying
-migrations to a remote database.
+you want to sign in with. The `CLOUDFLARE_*` values are only read by Drizzle
+Kit's own `migrate`/`push`/`studio` commands, which this template does not
+use — migrations go through wrangler.
 
 ### 3. Database
 
@@ -100,6 +107,18 @@ test/               test suite, runs against a real D1 binding
    constraints in place, so Drizzle rewrites the whole table.
 3. `npm run db:migrate` to apply locally, and commit the migration alongside the
    schema change.
+4. `npm run db:migrate-production` when the change ships.
+
+Both scripts run `wrangler d1 migrations apply`, so local and production agree
+on what has been applied. `drizzle-kit migrate` keeps its own separate record
+and would replay migrations wrangler has already run — do not mix the two.
+
+`npm run db:generate` is interactive when a table disappears and another
+appears in the same diff, because it cannot tell a rename from a drop and a
+create. That happens on the first schema change of a new project, where the
+sample `guestBook` table goes away as the real tables arrive: run it in a real
+terminal, or delete `drizzle/` and generate one fresh baseline while nothing is
+deployed yet.
 
 `database/auth-schema.ts` is generated from the better-auth config, not written
 by hand. After changing `auth.ts`, run `npm run auth:db:generate` and then
@@ -160,12 +179,11 @@ your Worker's name.
 
 ### 3. Apply migrations remotely
 
-Fill in `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_D1_ID` and `CLOUDFLARE_TOKEN` in
-`.env`, then:
-
 ```bash
 npm run db:migrate-production
 ```
+
+This authenticates through `wrangler login`, so no API token is needed.
 
 ### 4. Set secrets and deploy
 
@@ -181,6 +199,18 @@ npm run deploy
 
 Worker logs are available in the Cloudflare dashboard — observability is
 enabled in `wrangler.jsonc`.
+
+### 5. Continuous deployment (optional)
+
+`.github/workflows/deploy.yml` deploys every push to `main`, but only once a
+project opts in — it is inert until the repository variable `DEPLOY_ON_MAIN`
+is set to `true`. Add the secrets `CLOUDFLARE_API_TOKEN` (Workers Scripts →
+Edit, plus D1 → Read) and `CLOUDFLARE_ACCOUNT_ID`.
+
+Migrations stay manual on purpose, so a table rewrite never runs unattended.
+The workflow reads the remote migration state first and refuses to deploy while
+the database is behind, which turns "I forgot to migrate" into a failed deploy
+rather than a broken production app.
 
 ## Styling
 

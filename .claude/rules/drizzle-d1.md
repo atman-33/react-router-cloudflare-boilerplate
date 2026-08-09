@@ -26,6 +26,24 @@ so `schema` is a single object covering the whole database.
    `INSERT ... SELECT` carries every column you care about.
 4. `npm run db:migrate` (local) and run the test suite, which applies the same
    migrations to the test database.
+5. `npm run db:migrate-production` when the change is ready to ship.
+
+Both migrate scripts go through `wrangler d1 migrations apply`, so local and
+production share one notion of what has been applied (the `d1_migrations`
+table). Do not reach for `drizzle-kit migrate` instead: it tracks applied
+migrations in its own `__drizzle_migrations` table, and a database that has seen
+both tools will replay migrations it has already run.
+
+## Generation is interactive
+
+`db:generate` asks what to do when a table disappears and another appears in the
+same diff — it cannot tell a rename from a drop-plus-create. A non-interactive
+shell (CI, an agent session) fails there with a TTY error rather than a question.
+
+This bites on the very first schema change of a new project, where the sample
+`guestBook` table is deleted and the real tables arrive together. Run the
+generate step in a real terminal, or, if nothing has been deployed yet, delete
+`drizzle/` and generate a single fresh baseline instead.
 
 ## Schema drift
 
@@ -35,12 +53,13 @@ in the migration. Never change a column definition without generating the
 migration in the same commit; `npm run db:generate` reporting "No schema
 changes" is the check that they still agree.
 
-## Credentials
+## drizzle.config.ts
 
-`drizzle.config.ts` reads its Cloudflare credentials through getters, so
-`db:generate` works without a populated `.env` while `db:migrate-production`
-still fails loudly with the name of the missing variable. Keep that shape when
-editing the config.
+Only `db:generate` reads this file, and generation needs nothing but the schema.
+The `dbCredentials` getters are there so Drizzle Kit's own `migrate`/`push`/
+`studio` commands would fail with the name of a missing `.env` variable rather
+than an opaque HTTP error, should anyone run them. Migrations themselves go
+through wrangler and its own login. Keep that shape when editing the config.
 
 ## Timestamps
 

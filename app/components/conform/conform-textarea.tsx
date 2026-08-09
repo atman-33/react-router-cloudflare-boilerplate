@@ -1,8 +1,10 @@
 import { type FieldMetadata, getInputProps } from "@conform-to/react";
 import { Textarea } from "~/components/ui/textarea";
 
+// `ComponentProps<"textarea">` rather than `TextareaHTMLAttributes`, for the
+// same reason as `conform-input.tsx`: it admits a `ref`.
 interface ConformTextareaProps<Schema>
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+  extends React.ComponentProps<"textarea"> {
   metadata: FieldMetadata<Schema>;
 }
 

@@ -1,0 +1,80 @@
+name: Deploy
+
+# Optional continuous deployment, off until a project opts in. Enable it with a
+# repository variable `DEPLOY_ON_MAIN` set to `true`, plus the two secrets
+# below. Until then this workflow does nothing, so a fresh clone of the
+# template never deploys anything by accident.
+#
+# Secrets:
+#   CLOUDFLARE_API_TOKEN   Account → Workers Scripts → Edit, and
+#                          Account → D1 → Read (for the migration check below)
+#   CLOUDFLARE_ACCOUNT_ID
+on:
+  push:
+    branches:
+      - main
+  # Lets a deploy be re-run from the Actions tab without an empty commit —
+  # useful when only a Cloudflare-side setting changed.
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to Cloudflare Workers
+    if: vars.DEPLOY_ON_MAIN == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          # Keep in sync with the Node version the Workers runtime targets.
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # `npm run deploy` would build and deploy in one step, but then the
+      # Cloudflare credentials would be in scope for the build too. Building
+      # first and handing only the deploy to wrangler-action keeps the token
+      # out of everything that runs third-party code.
+      - run: npm run build
+
+      # This workflow deploys code but never migrates the database — a table
+      # rewrite should not run unattended. The two can therefore land out of
+      # order, and code that reads a column production does not have yet breaks
+      # the live app. This is the stop for that, and it fails closed: if the
+      # migration state cannot be read, nothing is deployed either.
+      - name: Refuse to deploy ahead of the database
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set +e
+          output=$(npx wrangler d1 migrations list DB --remote 2>&1)
+          status=$?
+          set -e
+          echo "$output"
+
+          if [ $status -ne 0 ]; then
+            echo "::error::Could not read the production migration state. The \
+          CLOUDFLARE_API_TOKEN needs D1 read access (Account → D1 → Read)."
+            exit 1
+          fi
+
+          # An up-to-date database prints "No migrations to apply!"; anything
+          # pending is listed by filename.
+          if printf '%s' "$output" | grep -q '\.sql'; then
+            echo "::error::Unapplied migrations on the production database. Run \
+          'npm run db:migrate-production' before merging this change."
+            exit 1
+          fi
+
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
