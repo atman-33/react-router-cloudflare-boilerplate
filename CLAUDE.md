@@ -26,15 +26,23 @@ fresh clone has to create them before anything runs.
 `wrangler.jsonc` ships placeholder D1 values. Local development works with them;
 deploying requires a real database created via `wrangler d1 create`.
 
+npm 11 does not run install scripts unless the package lists them, so
+`package.json` carries an `allowScripts` block for `esbuild` and `workerd` —
+without it the build fails on a fresh clone with a missing binary. The keys are
+exact versions, so after bumping either dependency run
+`npm approve-scripts --allow-scripts-pending` and commit the updated block.
+
 OAuth provider setup is written up in `docs/dev-notes/setup-better-auth.md`.
 
 # Code Style
 
 Biome with the ultracite preset decides formatting and lint — do not hand-tune
-style. Two rules bite often:
+style. Three rules bite often:
 
 - `noLeakedRender`: write `{cond ? <X /> : null}`, never `{cond && <X />}`.
 - `useSortedKeys`: object literals and JSX props are sorted; let `--fix` do it.
+- `noJsxPropsBind`: no arrow functions in JSX props. Hoist the handler, wrap it
+  in `useCallback`, or push it into a small component that binds its own.
 
 Suppressions need a real reason (`// biome-ignore rule: why`), and an unused
 suppression is itself an error.
@@ -44,7 +52,10 @@ files are the exception and follow flat-route naming.
 
 `app/components/ui/` is shadcn/ui output — add a primitive with
 `npx shadcn@latest add <name>` rather than writing the file by hand. Everything
-else under `app/components/` is ours to edit freely.
+else under `app/components/` is ours to edit freely. The CLI prompts before
+overwriting a primitive that already exists, which stalls a non-interactive
+session; `yes n | npx shadcn@latest add <name>` keeps the existing files and
+installs the rest.
 
 # Language
 
@@ -59,6 +70,9 @@ in.
 - CI copies `.env.example` into place, then runs `build`, `check` and `test`.
   It fails if `npm run check` leaves the tree dirty, so commit formatting
   changes rather than letting the hook rewrite them later.
+- `deploy.yml` is optional continuous deployment, inert until a project sets the
+  repository variable `DEPLOY_ON_MAIN` to `true`. It never migrates; it refuses
+  to deploy while the production database is behind.
 - Releases are cut by the manual **Version Bump** workflow: it commits the
   `package.json` / `CHANGELOG.md` bump and pushes a `vX.Y.Z` tag. Never bump
   the version or tag by hand.

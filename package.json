@@ -11,7 +11,7 @@
     "check": "npm run typecheck && npm run biome:check",
     "db:generate": "dotenv -- drizzle-kit generate",
     "db:migrate": "wrangler d1 migrations apply --local DB",
-    "db:migrate-production": "dotenv -- drizzle-kit migrate",
+    "db:migrate-production": "wrangler d1 migrations apply --remote DB",
     "deploy": "npm run build && wrangler deploy",
     "dev": "npm run cf-typegen && react-router dev",
     "prepare": "husky",
@@ -69,5 +69,10 @@
     "vite": "^8.2.1",
     "vitest": "^4.1.10",
     "wrangler": "^4.120.0"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.1": true,
+    "workerd@1.20260801.1": true
   }
 }

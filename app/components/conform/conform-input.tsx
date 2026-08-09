@@ -19,8 +19,10 @@ type OptionType =
   | "url"
   | "week";
 
-interface ConformInputProps<Schema>
-  extends React.InputHTMLAttributes<HTMLInputElement> {
+// `ComponentProps<"input">` rather than `InputHTMLAttributes` so callers can
+// pass a `ref` through to the underlying input; React 19 treats `ref` as an
+// ordinary prop, and moving focus between fields needs one.
+interface ConformInputProps<Schema> extends React.ComponentProps<"input"> {
   metadata: FieldMetadata<Schema>;
 }
 
