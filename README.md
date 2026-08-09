@@ -193,6 +193,19 @@ npx shadcn@latest add <component-name>
 Generated components land in `app/components/ui/`, which is excluded from
 linting so upstream output stays untouched.
 
+## Versioning
+
+The template's own version stays in the `0.0.x` range and never reaches 1.0.
+Only the patch component moves, via the manual **Version Bump** workflow — the
+number tracks template updates, nothing more.
+
+**After generating a project from this template**, take the number out of the
+way so it cannot be mistaken for your app's version:
+
+1. Set `version` to your own starting point (or `0.0.0`) in `package.json` and
+   `package-lock.json`.
+2. Empty `CHANGELOG.md` — the entries in it describe the template, not your app.
+
 ## Working with AI agents
 
 `CLAUDE.md` covers project-wide commands and conventions. `.claude/rules/`

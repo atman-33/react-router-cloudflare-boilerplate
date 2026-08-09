@@ -1,6 +1,17 @@
-## Unreleased
+# 📦 Changelog
+
+This is a template repository, so its version stays in the `0.0.x` range on
+purpose — see [Versioning](README.md#versioning). Projects generated from it
+start their own numbering from scratch.
+
+## v0.0.1 2026-08-09
 
 ### Breaking
+
+- **Versioning reset.** The template used to be numbered `1.0.x`, which leaked
+  into every project generated from it. Numbering restarts at `0.0.1` and only
+  the patch component moves from here on. The former tags were deleted; their
+  commits remain reachable as `a734ee4` (`v1.0.0`) and `b81455c` (`v1.0.1`).
 
 - **better-auth 1.6 reinterprets the auth timestamp columns.** They are now read
   as `timestamp_ms` where 1.3 used `timestamp`. Both are INTEGER at the SQL
@@ -73,7 +84,10 @@
   `undefined` into Drizzle Kit.
 - `drizzle-orm` is a runtime dependency again.
 
-## v1.0.1 2025-09-28
+## Pre-0.0.1 2025-09-28 (formerly tagged v1.0.0 / v1.0.1)
+
+Kept for the record. These entries were released under the old `1.0.x`
+numbering, whose tags no longer exist.
 
 ### Added
 
@@ -118,7 +132,5 @@
 - downgrade zod
 - home login error
 - delete vars of wrangler.jsonc because auto update vars after deploy
-
-# 📦 Changelog
 
 ---
